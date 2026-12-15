@@ -109,10 +109,10 @@ object MultiTurnExample:
 sealed trait Step
 object Step {
   case class UserInput(content: List[Content]) extends Step
-  case class ModelOutput(content: List[Content]) extends Step
+  case class ModelOutput(content: List[Content] = List.empty) extends Step
   case class FunctionCall(id: String, name: String, arguments: io.circe.Json) extends Step
   case class FunctionResult(callId: String, name: String, result: io.circe.Json) extends Step
-  case class Thought(signature: Option[String], content: Option[List[Content]]) extends Step // model reasoning, returned by the live API
+  case class Thought(signature: Option[String], content: Option[List[Content]], summary: Option[List[Content]]) extends Step // model reasoning, returned by the live API
   case class Unknown(raw: io.circe.Json) extends Step // forward-compat fallback for step types this client doesn't know yet
 
   def userText(text: String): Step = UserInput(List(Content.Text(text)))
