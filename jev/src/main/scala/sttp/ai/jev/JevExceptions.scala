@@ -35,6 +35,14 @@ object JevExceptions:
         requestId: Option[String]
     ) extends JevException(message, `type`, cause, requestId)
 
+    /** 404: the requested resource, e.g. the model, does not exist. Retrying the same request does not help. */
+    class NotFoundException(
+        message: Option[String],
+        `type`: Option[String],
+        cause: UnexpectedStatusCode[String],
+        requestId: Option[String]
+    ) extends JevException(message, `type`, cause, requestId)
+
     /** 429: rate limit exceeded; retry after backoff. */
     class RateLimitException(
         message: Option[String],
