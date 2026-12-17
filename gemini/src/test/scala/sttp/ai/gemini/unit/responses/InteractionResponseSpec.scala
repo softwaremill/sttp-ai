@@ -100,4 +100,18 @@ class InteractionResponseSpec extends AnyFlatSpec with Matchers with EitherValue
 
     response.steps shouldBe List(Step.FunctionCall("c1", "now", Json.obj()))
   }
+
+  it should "decode the thought summary of a thought step" in {
+    val response = decode[InteractionResponse](
+      """{"status":"completed","steps":[{"signature":"EsIKCr8KAVjVB3v9","summary":[{"text":"**Initial Problem-Solving Logic**","type":"text"}],"type":"thought"}]}"""
+    ).value
+
+    response.steps shouldBe List(
+      Step.Thought(signature = Some("EsIKCr8KAVjVB3v9"), summary = Some(List(Content.Text("**Initial Problem-Solving Logic**"))))
+    )
+  }
+
+  it should "fail to decode a response without a status" in {
+    decode[InteractionResponse]("""{"id":"int_x","steps":[]}""").isLeft shouldBe true
+  }
 }

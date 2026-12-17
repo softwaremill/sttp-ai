@@ -1,6 +1,6 @@
 package sttp.ai.gemini.json
 
-import io.circe.{Codec, Decoder, Encoder, Json}
+import io.circe.{Codec, Decoder, Encoder, Json, JsonObject}
 import io.circe.derivation.ConfiguredCodec
 import io.circe.syntax._
 import sttp.ai.gemini.models._
@@ -51,6 +51,22 @@ object GeminiDerivedCodecs {
     }
   )
 
+  private val KnownStepDeltaTypes = Set("text", "thought_summary", "thought_signature", "arguments_delta")
+
+  private val stepDeltaBaseCodec: Codec[StepDelta] = ConfiguredCodec.derived
+  implicit val stepDeltaCodec: Codec[StepDelta] = Codec.from(
+    Decoder.instance { c =>
+      c.get[Option[Json]]("type").map(_.flatMap(_.asString)).flatMap {
+        case Some(t) if KnownStepDeltaTypes.contains(t) => stepDeltaBaseCodec(c)
+        case _                                          => Right(StepDelta.Unknown(c.value))
+      }
+    },
+    Encoder.instance {
+      case StepDelta.Unknown(raw) => raw
+      case other                  => stepDeltaBaseCodec(other)
+    }
+  )
+
   implicit val interactionInputCodec: Codec[InteractionInput] = Codec.from(
     Decoder.instance { c =>
       c.value.asString match {
@@ -70,5 +86,23 @@ object GeminiDerivedCodecs {
   implicit val errorResponseCodec: Codec[ErrorResponse] = ConfiguredCodec.derived
   implicit val streamErrorCodec: Codec[StreamError] = ConfiguredCodec.derived
   implicit val streamMetadataCodec: Codec[StreamMetadata] = ConfiguredCodec.derived
-  implicit val interactionStreamEventCodec: Codec[InteractionStreamEvent] = ConfiguredCodec.derived
+
+  private val interactionStreamEventBaseCodec: Codec[InteractionStreamEvent] = ConfiguredCodec.derived
+
+  private def withInProgressStatus(event: JsonObject): JsonObject =
+    event("interaction").flatMap(_.asObject) match {
+      case Some(interaction) if !interaction.contains("status") =>
+        event.add("interaction", Json.fromJsonObject(interaction.add("status", Json.fromString(InteractionStatus.InProgress.value))))
+      case _ => event
+    }
+
+  /** The `interaction.created` snapshot has no `status`; filling it here, for that event only, keeps `InteractionResponse.status` required
+    * everywhere else.
+    */
+  implicit val interactionStreamEventCodec: Codec[InteractionStreamEvent] = Codec.from(
+    interactionStreamEventBaseCodec.prepare { c =>
+      if (c.get[String]("event_type").contains("interaction.created")) c.withFocus(_.mapObject(withInProgressStatus)) else c
+    },
+    interactionStreamEventBaseCodec
+  )
 }
