@@ -11,14 +11,13 @@ private[jev] object AnswerDecoder:
   /** Matches the answer keyed `i` in `answers` to `questions(i)`. */
   def decodeAll[A <: Answer](questions: Seq[Question[A]], answers: JsonObject): Decoder.Result[Seq[A]] =
     for
-      decoded <- traverse(questions.zipWithIndex): (question, index) =>
-        answers(index.toString).toRight(DecodingFailure(s"missing answer for question $index", Nil)).flatMap(decode(question, _))
-      // every question found its key, so a larger object holds surplus keys: counted, not named, as they come from the response body
       _ <- Either.cond(
         answers.size == questions.size,
         (),
         DecodingFailure(s"got ${answers.size} answers for ${questions.size} questions", Nil)
       )
+      decoded <- traverse(questions.zipWithIndex): (question, index) =>
+        answers(index.toString).toRight(DecodingFailure(s"missing answer for question $index", Nil)).flatMap(decode(question, _))
     yield decoded
 
   private def decode[A <: Answer](question: Question[A], answer: Json): Decoder.Result[A] =
@@ -53,15 +52,14 @@ private[jev] object AnswerDecoder:
       score <- cursor.get[Double]("score")
       confidence <- cursor.get[Double]("confidence")
       byLevel <- cursor.get[Map[String, Double]]("probabilities")
-      probabilities <- traverse(question.levels.indices)(level =>
-        byLevel.get(level.toString).toRight(failure(cursor, s"missing probability for level $level"))
-      )
-      // every level found its key, so a larger map holds surplus or non-numeric keys: counted, not named, as for the answers
       levels = question.levels.size
       _ <- Either.cond(
         byLevel.size == levels,
         (),
         failure(cursor, s"got ${byLevel.size} probabilities for $levels levels")
+      )
+      probabilities <- traverse(question.levels.indices)(level =>
+        byLevel.get(level.toString).toRight(failure(cursor, s"missing probability for level $level"))
       )
     yield ScoreAnswer(score, confidence, question.levels.map(_.value), probabilities)
 

@@ -127,7 +127,7 @@ class JevAnswersSpec extends AnyFlatSpec with Matchers with EitherValues:
   }
 
   it should "fail on a missing level probability" in {
-    val body = responseWith("""{"type":"score","score":1.0,"confidence":0.9,"probabilities":{"0":0.0,"1":1.0}}""")
+    val body = responseWith("""{"type":"score","score":1.0,"confidence":0.9,"probabilities":{"0":0.0,"1":1.0,"high":0.0}}""")
     failureMessage(howFrustrated, body) should include("missing probability for level 2")
   }
 
