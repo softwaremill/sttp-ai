@@ -127,6 +127,25 @@ class JevAnswersSpec extends AnyFlatSpec with Matchers with EitherValues:
   }
 
   it should "fail on a missing level probability" in {
-    val body = responseWith("""{"type":"score","score":1.0,"confidence":0.9,"probabilities":{"0":0.0,"1":1.0}}""")
+    val body = responseWith("""{"type":"score","score":1.0,"confidence":0.9,"probabilities":{"0":0.0,"1":1.0,"high":0.0}}""")
     failureMessage(howFrustrated, body) should include("missing probability for level 2")
+  }
+
+  it should "fail on an answer beyond the questions" in {
+    failureMessage(isUrgent, responseWith(noulAnswer, noulAnswer)) should include("got 2 answers for 1 questions")
+  }
+
+  it should "fail on a probability for a level beyond the levels" in {
+    val body = responseWith("""{"type":"score","score":1.0,"confidence":0.9,"probabilities":{"0":0.0,"1":1.0,"2":0.0,"3":0.0}}""")
+    failureMessage(howFrustrated, body) should include("got 4 probabilities for 3 levels")
+  }
+
+  it should "fail on a non-numeric probability key" in {
+    val body = responseWith("""{"type":"score","score":1.0,"confidence":0.9,"probabilities":{"0":0.0,"1":1.0,"2":0.0,"high":0.0}}""")
+    failureMessage(howFrustrated, body) should include("got 4 probabilities for 3 levels")
+  }
+
+  it should "not echo the response in a decoding failure" in {
+    val body = responseWithKeyed(s""""0":$noulAnswer,"secret-key":$noulAnswer""")
+    failureMessage(isUrgent, body) should not include "secret-key"
   }
