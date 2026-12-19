@@ -5,7 +5,7 @@
 Tools are defined using type-safe case classes with the `derives` syntax:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::openai:0.11.0
+//> using dep com.softwaremill.sttp.ai::openai:0.12.1
 
 import sttp.ai.core.agent.*
 import sttp.tapir.Schema
@@ -40,7 +40,7 @@ See [JSON Schemas: structured outputs & tools](../other/json-schemas.md) for how
 On Scala 3, a whole tool set can be derived from a service trait's methods with `AgentTools.derive` — one tool per public method, without defining an input case class per tool:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::openai:0.11.0
+//> using dep com.softwaremill.sttp.ai::openai:0.12.1
 
 import sttp.ai.core.agent.*
 import sttp.tapir.Schema.annotations.description
@@ -100,7 +100,7 @@ On failure the iteration trace is preserved: `finalAnswer` is a `Left(AgentFailu
 Note that because `MaxIterations` and forced stops still parse, `finalAnswer` can be `Right(t)` even though the run was capped or cut short by an interceptor — check `AgentResult.finishReason` if you need to distinguish that from a natural stop.
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::openai:0.11.0
+//> using dep com.softwaremill.sttp.ai::openai:0.12.1
 
 import sttp.ai.core.agent.*
 import sttp.ai.openai.OpenAI
@@ -111,25 +111,27 @@ import sttp.tapir.Schema
 case class TripSummary(weather: String, calculation: String, conclusion: String) derives io.circe.Codec.AsObject, Schema
 case class WeatherInput(location: String) derives io.circe.Codec.AsObject, Schema
 
-object TypedAgentExample extends App {
+object TypedAgentExample {
   val weatherTool = AgentTool.fromFunction("get_weather", "Get the current weather for a location") {
     (input: WeatherInput) => s"The weather in ${input.location} is 22°C, sunny"
   }
 
-  val backend = DefaultSyncBackend()
-  try {
-    val agent = OpenAIAgent
-      .synchronous(OpenAI.fromEnv, "gpt-4o-mini")
-      .maxIterations(5)
-      .tools(weatherTool)
-      .deriveResponseSchema[TripSummary]
-      .build
-    agent.run("What's the weather in Paris?")(backend).finalAnswer match {
-      case Right(summary)                              => println(s"Weather: ${summary.weather}")
-      case Left(AgentParseError(raw, cause))           => println(s"Parse failed: ${cause.getMessage}; raw=$raw")
-      case Left(AgentIncomplete(raw, finishReason, _)) => println(s"Run incomplete ($finishReason); raw=$raw")
-    }
-  } finally backend.close()
+  def main(args: Array[String]): Unit = {
+    val backend = DefaultSyncBackend()
+    try {
+      val agent = OpenAIAgent
+        .synchronous(OpenAI.fromEnv, "gpt-4o-mini")
+        .maxIterations(5)
+        .tools(weatherTool)
+        .deriveResponseSchema[TripSummary]
+        .build
+      agent.run("What's the weather in Paris?")(backend).finalAnswer match {
+        case Right(summary)                              => println(s"Weather: ${summary.weather}")
+        case Left(AgentParseError(raw, cause))           => println(s"Parse failed: ${cause.getMessage}; raw=$raw")
+        case Left(AgentIncomplete(raw, finishReason, _)) => println(s"Run incomplete ($finishReason); raw=$raw")
+      }
+    } finally backend.close()
+  }
 }
 ```
 
@@ -146,7 +148,7 @@ Response schemas also support discriminated unions — `ResponseSchema.derivedUn
 typed sub-agent, with unhandled intents caught by the compiler's exhaustivity check:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::openai:0.11.0
+//> using dep com.softwaremill.sttp.ai::openai:0.12.1
 
 import io.circe.Codec
 import sttp.ai.core.agent.*
@@ -181,7 +183,7 @@ compiles when the first agent's `Out` matches the second's `In`, so a mismatched
 runtime surprise.
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::openai:0.11.0
+//> using dep com.softwaremill.sttp.ai::openai:0.12.1
 
 import sttp.ai.openai.OpenAI
 import sttp.ai.openai.agent.OpenAIAgent

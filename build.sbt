@@ -297,6 +297,9 @@ lazy val docs = (projectMatrix in file("generated-docs")) // important: it must 
       "--exclude",
       "superpowers"
     ),
+    // mdoc uses runMain; when run from the sbt client, it would otherwise run in the client, in the background, and
+    // the release would commit the docs before they are generated
+    Compile / runMain / clientSide := false,
     publishArtifact := false,
     name := "docs",
     evictionErrorLevel := Level.Info,
