@@ -17,7 +17,7 @@ This module provides **native support for Google's Gemini API**, built on the [I
 ## Basic Usage (Gemini)
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::gemini:0.11.0
+//> using dep com.softwaremill.sttp.ai::gemini:0.12.1
 
 import sttp.ai.gemini.GeminiSyncClient
 import sttp.ai.gemini.requests.InteractionRequest
@@ -28,7 +28,7 @@ object Main:
     val gemini = GeminiSyncClient.fromEnv
     try {
       val request = InteractionRequest.simple(
-        model = "gemini-2.5-flash",
+        model = "gemini-3.6-flash",
         text = "Hello Gemini! What's the weather like today?"
       )
 
@@ -47,7 +47,7 @@ object Main:
 For non-blocking code, use `GeminiClient` directly with an sttp backend of your choice. Every method returns a plain sttp `Request` whose body is an `Either` — nothing is thrown, and you choose when and how to `.send` it. `createInteraction`, `getInteraction`, and `cancelInteraction` return `Either[GeminiException, InteractionResponse]`; `deleteInteraction` returns `Either[GeminiException, Unit]`.
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::gemini:0.11.0
+//> using dep com.softwaremill.sttp.ai::gemini:0.12.1
 
 import sttp.ai.gemini.GeminiClient
 import sttp.ai.gemini.requests.InteractionRequest
@@ -58,7 +58,7 @@ object AsyncMain:
     val backend: SyncBackend = DefaultSyncBackend()
     val client = GeminiClient.fromEnv
 
-    val request = InteractionRequest.simple("gemini-2.5-flash", "Say hello in one sentence.")
+    val request = InteractionRequest.simple("gemini-3.6-flash", "Say hello in one sentence.")
 
     val response = client.createInteraction(request).send(backend)
 
@@ -80,12 +80,30 @@ case class GeminiConfig(
   baseUrl: Uri = Uri.unsafeParse("https://generativelanguage.googleapis.com"),
   timeout: Duration = 10.minutes,                                        // Request timeout
   maxRetries: Int = 3,                                                   // Max retry attempts, honored by GeminiSyncClient
-  organization: Option[String] = None                                    // Unused by Gemini, present for parity
+  organization: Option[String] = None,                                   // Unused by Gemini, present for parity
+  api: GeminiApi = GeminiApi.DeveloperApi                                // Developer API or Vertex AI; see GeminiConfig.vertex
 )
 ```
 
 **Environment Variables:**
 - `GEMINI_API_KEY` — Your API key (required)
 - `GEMINI_BASE_URL` — Custom base URL (optional)
+
+## Vertex AI
+
+`GeminiConfig.vertex` targets the Interactions API on Vertex AI (Preview, `global` location only), authenticating with an OAuth 2 access token instead of an API key:
+
+```scala
+//> using dep com.softwaremill.sttp.ai::gemini:0.12.1
+
+import sttp.ai.gemini.GeminiSyncClient
+import sttp.ai.gemini.config.GeminiConfig
+
+val client = GeminiSyncClient(
+  GeminiConfig.vertex(project = "my-project", accessToken = () => sys.env("GEMINI_VERTEX_ACCESS_TOKEN"))
+)
+```
+
+The token is read when a request is built, and stays fixed in it: build a new request for each send. `fromEnv` reads only the Developer API settings.
 
 **Next steps:** see [Interactions](interactions.md) for the conversation lifecycle and multi-turn patterns, [Tool calling](tool-calling.md) and [Structured outputs](structured-outputs.md) for advanced request features, [Streaming](streaming.md) for SSE support, and [Models and errors](models-and-errors.md) for the model catalogue and exception hierarchy.

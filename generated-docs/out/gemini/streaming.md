@@ -25,8 +25,8 @@ case class InteractionStreamEvent(
 ## Using fs2 (cats-effect)
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::gemini:0.11.0
-//> using dep com.softwaremill.sttp.ai::fs2:0.11.0
+//> using dep com.softwaremill.sttp.ai::gemini:0.12.1
+//> using dep com.softwaremill.sttp.ai::fs2:0.12.1
 
 import cats.effect.IO
 import cats.effect.unsafe.implicits.global
@@ -38,7 +38,7 @@ import sttp.client4.httpclient.fs2.HttpClientFs2Backend
 object FS2StreamingExample:
   def main(args: Array[String]): Unit =
     val client = GeminiClient.fromEnv
-    val request = InteractionRequest.simple("gemini-2.5-flash", "Write a haiku about the sea.")
+    val request = InteractionRequest.simple("gemini-3.6-flash", "Write a haiku about the sea.")
 
     val program = HttpClientFs2Backend.resource[IO]().use { backend =>
       client
@@ -67,8 +67,8 @@ object FS2StreamingExample:
 The Ox extension is defined directly on `GeminiClient`, returning a plain `Request` (not a `StreamRequest`, since Ox streams from a blocking `InputStream` rather than a stream capability type) whose body is a `Flow[Either[Exception, InteractionStreamEvent]]` — deserialization failures of individual events surface per-element as a `Left`, instead of failing the whole flow. Any sttp4 backend works, e.g. the plain blocking `DefaultSyncBackend`.
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::gemini:0.11.0
-//> using dep com.softwaremill.sttp.ai::ox:0.11.0
+//> using dep com.softwaremill.sttp.ai::gemini:0.12.1
+//> using dep com.softwaremill.sttp.ai::ox:0.12.1
 
 import sttp.ai.gemini.GeminiClient
 import sttp.ai.gemini.requests.InteractionRequest
@@ -78,7 +78,7 @@ import sttp.client4.DefaultSyncBackend
 object OxStreamingExample:
   def main(args: Array[String]): Unit =
     val client = GeminiClient.fromEnv
-    val request = InteractionRequest.simple("gemini-2.5-flash", "Write a haiku about the sea.")
+    val request = InteractionRequest.simple("gemini-3.6-flash", "Write a haiku about the sea.")
 
     val backend = DefaultSyncBackend()
     try

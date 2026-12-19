@@ -21,7 +21,7 @@ This module provides direct access to the [OpenAI API](https://platform.openai.c
 ## Basic usage
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::openai:0.11.0
+//> using dep com.softwaremill.sttp.ai::openai:0.12.1
 
 import sttp.ai.openai.OpenAISyncClient
 import sttp.ai.openai.requests.completions.chat.ChatRequestResponseData.ChatResponse
@@ -66,19 +66,63 @@ object Main:
     */
 ```
 
-## Token limits on reasoning models (GPT-5, o-series)
+## Token limits on reasoning models (GPT-5.x, GPT-6)
 
-Newer OpenAI reasoning models (GPT-5, o1, o3, ...) reject the `max_tokens` parameter with `Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.` For these models leave `maxTokens = None` and set `maxCompletionTokens`:
+Newer OpenAI reasoning models (GPT-5.x, GPT-6, ...) reject the `max_tokens` parameter with `Unsupported parameter: 'max_tokens' is not supported with this model. Use 'max_completion_tokens' instead.` For these models leave `maxTokens = None` and set `maxCompletionTokens`:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::openai:0.11.0
+//> using dep com.softwaremill.sttp.ai::openai:0.12.1
 
 import sttp.ai.openai.requests.completions.chat.ChatRequestBody.{ChatBody, ChatCompletionModel}
 import sttp.ai.openai.requests.completions.chat.message.*
 
 val chatRequestBody = ChatBody(
-  model = ChatCompletionModel.GPT5,
+  model = ChatCompletionModel.GPT62Sol,
   messages = Seq(Message.User(Content.TextContent("Hello!"))),
   maxCompletionTokens = Some(1000)
 )
+```
+
+## Compacting long conversations (Responses API)
+
+Long conversations, such as agent runs with many tool calls, can outgrow the model's context window. The Responses API can [compact](https://developers.openai.com/api/docs/guides/compaction) the context into a `compaction` item: an encrypted summary that stands in for the conversation before it. You can request compaction in three ways:
+
+- **Automatically**: set `contextManagement` on the request. Once the context crosses `compactThreshold` tokens, the server compacts it and adds a compaction item to the response output.
+- **On demand**: end the input with `Input.CompactionTrigger()`. The response output then holds a single compaction item.
+- **Standalone**: call `compactConversation`, which compacts without generating a response. The result holds the retained user messages followed by a compaction item; `toInput` turns it into the input for the next request (only the text of user messages is kept).
+
+With `store` enabled (the default) and `previousResponseId`, OpenAI keeps compaction items on its side. When you keep the conversation yourself and send the whole input on every request (`store = Some(false)`), pass each returned compaction item back with `toInput`. Items before the latest compaction item can be dropped from later requests.
+
+```scala
+//> using dep com.softwaremill.sttp.ai::openai:0.12.1
+
+import sttp.ai.openai.OpenAISyncClient
+import sttp.ai.openai.requests.responses.{CompactRequestBody, ResponsesModel, ResponsesRequestBody}
+import sttp.ai.openai.requests.responses.ResponsesRequestBody.{ContextManagement, Input}
+import sttp.ai.openai.requests.responses.ResponsesRequestBody.Input.InputContentItem.InputText
+import sttp.ai.openai.requests.responses.ResponsesResponseBody.OutputItem
+
+val openAI = OpenAISyncClient(System.getenv("OPENAI_KEY"))
+
+def userMessage(text: String): Input = Input.InputMessage(List(InputText(text)), role = "user", status = None)
+def request(input: List[Input]) =
+  ResponsesRequestBody(model = Some(ResponsesModel.GPT62Sol), store = Some(false), input = Some(Right(input)))
+
+val history: List[Input] = List(userMessage("Let's plan the database migration."))
+
+// on demand: the trigger must be the last input item
+val compacted = openAI.createModelResponse(request(history :+ Input.CompactionTrigger()))
+val compaction = compacted.output.collect { case item: OutputItem.Compaction => item.toInput }
+
+// continue from the compaction item instead of the full history
+val next = openAI.createModelResponse(request(compaction :+ userMessage("What is the first step?")))
+
+// automatically: the server compacts once the context grows past 200k tokens
+val automatic = request(history).copy(
+  contextManagement = Some(List(ContextManagement.Compaction(compactThreshold = Some(200000))))
+)
+
+// standalone: compact without generating a response
+val window = openAI.compactConversation(CompactRequestBody(model = ResponsesModel.GPT62Sol, input = Some(Right(history))))
+val afterWindow = openAI.createModelResponse(request(window.toInput :+ userMessage("What is the first step?")))
 ```

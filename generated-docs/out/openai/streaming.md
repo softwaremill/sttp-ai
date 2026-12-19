@@ -6,7 +6,7 @@ The Chat Completions API and the Responses API can both stream responses as serv
 
 ```scala
 // sbt dependency
-"com.softwaremill.sttp.ai" %% "fs2" % "0.11.0"
+"com.softwaremill.sttp.ai" %% "fs2" % "0.12.1"
 
 // import
 import sttp.ai.openai.streaming.fs2.*
@@ -15,7 +15,7 @@ import sttp.ai.openai.streaming.fs2.*
 The example below uses `HttpClientFs2Backend` as a backend:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::fs2:0.11.0
+//> using dep com.softwaremill.sttp.ai::fs2:0.12.1
 
 import cats.effect.IO
 import cats.effect.unsafe.implicits.global
@@ -40,7 +40,7 @@ object Main:
     )
 
     val chatRequestBody: ChatBody = ChatBody(
-      model = ChatCompletionModel.GPT35Turbo,
+      model = ChatCompletionModel.GPT4oMini,
       messages = bodyMessages
     )
 
@@ -65,7 +65,7 @@ object Main:
       "chatcmpl-8HEZFNDmu2AYW8jVvNKyRO4W4KcO8",
       "chat.completion.chunk",
       1699118265,
-      "gpt-3.5-turbo-0613",
+      "gpt-4o-mini-2024-07-18",
       List(
         Choices(
           Delta(None, Some("Hi"), None),
@@ -79,7 +79,7 @@ object Main:
       "chatcmpl-8HEZFNDmu2AYW8jVvNKyRO4W4KcO8",
       "chat.completion.chunk",
       1699118265,
-      "gpt-3.5-turbo-0613",
+      "gpt-4o-mini-2024-07-18",
       List(
         Choices(
           Delta(None, Some(" there"), None),
@@ -96,7 +96,7 @@ object Main:
 
 ```scala
 // sbt dependency
-"com.softwaremill.sttp.ai" %% "zio" % "0.11.0"
+"com.softwaremill.sttp.ai" %% "zio" % "0.12.1"
 
 // import
 import sttp.ai.openai.streaming.zio.*
@@ -105,7 +105,7 @@ import sttp.ai.openai.streaming.zio.*
 The example below uses `HttpClientZioBackend` as a backend:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::zio:0.11.0
+//> using dep com.softwaremill.sttp.ai::zio:0.12.1
 
 import sttp.ai.openai.OpenAI
 import sttp.ai.openai.requests.completions.chat.ChatRequestBody.{ChatBody, ChatCompletionModel}
@@ -139,7 +139,7 @@ object Main extends ZIOAppDefault:
 
 ```scala
 // sbt dependency
-"com.softwaremill.sttp.ai" %% "pekko" % "0.11.0"
+"com.softwaremill.sttp.ai" %% "pekko" % "0.12.1"
 
 // import
 import sttp.ai.openai.streaming.pekko.*
@@ -148,7 +148,7 @@ import sttp.ai.openai.streaming.pekko.*
 The example below uses `PekkoHttpBackend` as a backend:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::pekko:0.11.0
+//> using dep com.softwaremill.sttp.ai::pekko:0.12.1
 
 import org.apache.pekko.actor.ActorSystem
 import scala.concurrent.{Await, ExecutionContext, Future}
@@ -175,7 +175,7 @@ object Main:
     )
 
     val chatRequestBody: ChatBody = ChatBody(
-      model = ChatCompletionModel.GPT35Turbo,
+      model = ChatCompletionModel.GPT4oMini,
       messages = bodyMessages
     )
 
@@ -197,7 +197,7 @@ object Main:
 
 ```scala
 // sbt dependency (Scala 2.13 only)
-"com.softwaremill.sttp.ai" %% "akka" % "0.11.0"
+"com.softwaremill.sttp.ai" %% "akka" % "0.12.1"
 
 // import
 import sttp.ai.openai.streaming.akka.*
@@ -211,7 +211,7 @@ Direct-style streaming, without an effect system:
 
 ```scala
 // sbt dependency
-"com.softwaremill.sttp.ai" %% "ox" % "0.11.0"
+"com.softwaremill.sttp.ai" %% "ox" % "0.12.1"
 
 // import
 import sttp.ai.openai.streaming.ox.*
@@ -220,7 +220,7 @@ import sttp.ai.openai.streaming.ox.*
 Example code:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::ox:0.11.0
+//> using dep com.softwaremill.sttp.ai::ox:0.12.1
 
 import ox.*
 import ox.either.orThrow
@@ -242,7 +242,7 @@ object Main extends OxApp:
     )
     
     val chatRequestBody: ChatBody = ChatBody(
-      model = ChatCompletionModel.GPT35Turbo,
+      model = ChatCompletionModel.GPT4oMini,
       messages = bodyMessages
     )
     
@@ -274,7 +274,7 @@ Unlike Chat Completions, which streams one repeated chunk shape, the Responses A
 ### Using fs2 (cats-effect)
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::fs2:0.11.0
+//> using dep com.softwaremill.sttp.ai::fs2:0.12.1
 
 import cats.effect.IO
 import cats.effect.unsafe.implicits.global
@@ -321,7 +321,7 @@ object Main:
 The `ox` module keeps decoding failures in the stream, so each element is an `Either`:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::ox:0.11.0
+//> using dep com.softwaremill.sttp.ai::ox:0.12.1
 
 import ox.*
 import ox.either.orThrow

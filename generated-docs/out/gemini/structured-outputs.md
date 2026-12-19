@@ -9,7 +9,7 @@ See [JSON Schemas: structured outputs & tools](../other/json-schemas.md) for all
 For the shortest path, use `GeminiSyncClient.createInteractionAs[T]` — the JSON Schema is derived from `T` via Tapir and set on the request automatically (unless the request already carries a `ResponseFormat.JsonSchema`), and the model's output text is parsed back into `T` via circe.
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::gemini:0.11.0
+//> using dep com.softwaremill.sttp.ai::gemini:0.12.1
 
 import sttp.ai.gemini.GeminiSyncClient
 import sttp.ai.gemini.requests.InteractionRequest
@@ -23,7 +23,7 @@ object Main:
     val gemini = GeminiSyncClient.fromEnv
     try {
       val request = InteractionRequest.simple(
-        model = "gemini-2.5-flash",
+        model = "gemini-3.6-flash",
         text = "List 10 well-known programming languages. For each, give the dominant paradigm and a one-sentence summary."
       )
       val result: LanguageList = gemini.createInteractionAs[LanguageList](request)
@@ -38,7 +38,7 @@ object Main:
 If you'd rather build (or already have) the JSON Schema yourself, set `ResponseFormat.JsonSchema` on the request directly with `withStructuredOutput` and parse the response text yourself. Gemini's Interactions API takes the schema verbatim — there is no `json_schema` wrapper envelope:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::gemini:0.11.0
+//> using dep com.softwaremill.sttp.ai::gemini:0.12.1
 
 import io.circe.Json
 import sttp.ai.gemini.GeminiSyncClient
@@ -66,7 +66,7 @@ object ManualSchemaExample:
       )
 
       val request = InteractionRequest
-        .simple("gemini-2.5-flash", "Extract information about John, a 30-year-old software engineer who knows Python and Scala.")
+        .simple("gemini-3.6-flash", "Extract information about John, a 30-year-old software engineer who knows Python and Scala.")
         .withStructuredOutput(ResponseFormat.JsonSchema(schema))
 
       val response = gemini.createInteraction(request)

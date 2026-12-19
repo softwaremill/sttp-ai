@@ -7,7 +7,7 @@ For choosing between the sync and async client, see [basics](basics.md).
 List the models currently available to your API key:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::claude:0.11.0
+//> using dep com.softwaremill.sttp.ai::claude:0.12.1
 
 import sttp.ai.claude.ClaudeSyncClient
 
@@ -27,7 +27,7 @@ Well-known model ids are available as constants on `ClaudeModel` (e.g. `ClaudeMo
 `ClaudeSyncClient` throws subclasses of `ClaudeException`; the async `ClaudeClient` returns the same hierarchy in the `Left` branch of `Either[ClaudeException, A]`:
 
 ```scala
-//> using dep com.softwaremill.sttp.ai::claude:0.11.0
+//> using dep com.softwaremill.sttp.ai::claude:0.12.1
 
 import sttp.ai.claude.ClaudeSyncClient
 import sttp.ai.claude.ClaudeExceptions.ClaudeException
@@ -55,5 +55,3 @@ object ErrorHandlingExample:
       }
     } finally claude.close()
 ```
-
-Additionally, [structured outputs](structured-outputs.md) on an unsupported model throw `UnsupportedModelForStructuredOutputException` (also under `ClaudeExceptions`). Note that it extends `AIException` directly rather than `ClaudeException`, so a `case e: ClaudeException` catch-all will not catch it.
