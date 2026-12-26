@@ -186,6 +186,7 @@ All errors extend `JevExceptions.JevException`, which carries the server's `requ
 |---|---|
 | `InvalidRequestException` | 400, 422 |
 | `AuthenticationException` | 401, 403 |
+| `NotFoundException` | 404, e.g. an unknown model |
 | `RateLimitException` | 429 |
 | `OverloadedException` | 529 (retry with backoff) |
 | `APIException` | any other non-2xx status |

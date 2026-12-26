@@ -68,6 +68,11 @@ class JevErrorSpec extends AnyFlatSpec with Matchers with EitherValues:
       a[RateLimitException]
   }
 
+  it should "map a 404 to a not-found failure" in {
+    error("""{"detail":{"error_type":"not_found_error","message":"Model not found"}}""", StatusCode.NotFound) shouldBe
+      a[NotFoundException]
+  }
+
   it should "map a 529 to an overloaded failure" in {
     error("""{"detail":{"error_type":"overloaded_error","message":"Overloaded"}}""", StatusCode(529)) shouldBe an[OverloadedException]
   }

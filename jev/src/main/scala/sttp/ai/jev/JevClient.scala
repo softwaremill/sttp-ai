@@ -82,6 +82,7 @@ private[jev] class JevClientImpl(config: JevConfig) extends JevClient:
     metadata.code match
       case StatusCode.BadRequest | StatusCode.UnprocessableEntity => InvalidRequestException(message, error.errorType, cause, requestId)
       case StatusCode.Unauthorized | StatusCode.Forbidden         => AuthenticationException(message, error.errorType, cause, requestId)
+      case StatusCode.NotFound                                    => NotFoundException(message, error.errorType, cause, requestId)
       case StatusCode.TooManyRequests                             => RateLimitException(message, error.errorType, cause, requestId)
       case JevClientImpl.Overloaded                               => OverloadedException(message, error.errorType, cause, requestId)
       case _                                                      => APIException(message, error.errorType, cause, requestId)
