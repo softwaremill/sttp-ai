@@ -18,9 +18,16 @@ case class InteractionStreamEvent(
   eventId: Option[String] = None,
   interaction: Option[InteractionResponse] = None,
   error: Option[StreamError] = None,
-  metadata: Option[StreamMetadata] = None
+  metadata: Option[StreamMetadata] = None,
+  index: Option[Int] = None,
+  step: Option[Step] = None,
+  delta: Option[StepDelta] = None,
+  status: Option[InteractionStatus] = None,
+  interactionId: Option[String] = None
 )
 ```
+
+A stream sends `interaction.created`, `interaction.status_update`, then `step.start`, its `step.delta` events and `step.stop` for each step, then `interaction.completed`. The snapshot in `interaction.completed` has the status and usage, but no steps: to get the steps, start each one from the `step` of its `step.start` event and add the `delta`s of its `step.delta` events, both keyed by `index`. A `StepDelta` is a fragment of model text (`Text`), a thought summary (`ThoughtSummary`), a thought signature (`ThoughtSignature`), a fragment of the function-call arguments JSON (`ArgumentsDelta`: concatenate the fragments of a step and parse them; they replace the `arguments` of the `step.start` step), or `Unknown` for a delta type this client does not know yet.
 
 ## Using fs2 (cats-effect)
 
@@ -31,6 +38,7 @@ case class InteractionStreamEvent(
 import cats.effect.IO
 import cats.effect.unsafe.implicits.global
 import sttp.ai.gemini.GeminiClient
+import sttp.ai.gemini.models.StepDelta
 import sttp.ai.gemini.requests.InteractionRequest
 import sttp.ai.gemini.streaming.fs2.GeminiFs2Streaming.*
 import sttp.client4.httpclient.fs2.HttpClientFs2Backend
@@ -50,8 +58,10 @@ object FS2StreamingExample:
           case Right(stream) =>
             stream
               .evalTap { event =>
-                IO.println(event.eventType) *> IO.whenA(event.eventType == "interaction.completed") {
-                  IO.println(event.interaction.map(_.outputText).getOrElse(""))
+                IO.whenA(event.eventType == "step.delta") {
+                  event.delta match
+                    case Some(StepDelta.Text(text)) => IO.print(text)
+                    case _                          => IO.unit
                 }
               }
               .compile
