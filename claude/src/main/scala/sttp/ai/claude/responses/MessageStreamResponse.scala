@@ -34,7 +34,8 @@ object MessageStreamResponse {
   }
 
   case class MessageDelta(
-      delta: MessageDeltaData
+      delta: MessageDeltaData,
+      usage: Option[MessageDeltaUsage] = None
   ) extends MessageStreamResponse {
     val `type`: String = "message_delta"
   }
@@ -90,6 +91,14 @@ object MessageStreamResponse {
       stopReason: Option[String] = None,
       stopSequence: Option[String] = None,
       usage: Option[Usage] = None
+  )
+
+  /** Cumulative token counts sent at the top level of a `message_delta` event. */
+  case class MessageDeltaUsage(
+      outputTokens: Int,
+      inputTokens: Option[Int] = None,
+      cacheCreationInputTokens: Option[Int] = None,
+      cacheReadInputTokens: Option[Int] = None
   )
 
   object EventData {
