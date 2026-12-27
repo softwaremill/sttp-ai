@@ -38,6 +38,7 @@ object ClaudeDerivedCodecs {
 
   implicit val messageStartDataCodec: Codec[MessageStreamResponse.MessageStartData] = ConfiguredCodec.derived
   implicit val messageDeltaDataCodec: Codec[MessageStreamResponse.MessageDeltaData] = ConfiguredCodec.derived
+  implicit val messageDeltaUsageCodec: Codec[MessageStreamResponse.MessageDeltaUsage] = ConfiguredCodec.derived
   implicit val contentDeltaCodec: Codec[MessageStreamResponse.ContentDelta] = ConfiguredCodec.derived
   implicit val messageStreamResponseCodec: Codec[MessageStreamResponse] = ConfiguredCodec.derived
 
